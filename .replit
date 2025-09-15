@@ -1,0 +1,49 @@
+run = "php -S 0.0.0.0:8080"
+modules = ["php-8.2", "web"]
+hidden = [".config", ".git", ".gitignore"]
+
+[nix]
+channel = "stable-23_11"
+
+[deployment]
+run = ["sh", "-c", "php -S 0.0.0.0:8080"]
+deploymentTarget = "gce"
+
+[languages.php]
+pattern = "**/*.php"
+[languages.php.languageServer]
+start = "intelephense --stdio"
+
+[env]
+PHP_LD_LIBRARY_PATH = "/nix/store/q8s1kzhsblr17ddjr0c65g5f54cdmfz8-glibc-2.37-8/lib:/nix/store/1d7x30gc2kmyh886n15q84fd2804mp0l-zlib-1.2.13/lib:/nix/store/4nlgxhb09sdr51nc9hdm8az5b08vzkgx-gcc-12.3.0-lib/lib"
+
+[gitHubImport]
+requiredFiles = [".replit", "replit.nix", "index.php"]
+
+[debugger]
+support = true
+
+  [debugger.interactive]
+  transport = "localhost:8080"
+  startCommand = ["dap-php"]
+
+    [debugger.interactive.initializeMessage]
+    command = "initialize"
+    type = "request"
+
+    [debugger.interactive.launchMessage]
+    command = "launch"
+    type = "request"
+
+    [debugger.interactive.launchMessage.arguments]
+    mode = "listen"
+    pathMappings = "."
+    port = 8080
+
+[packager]
+language = "php"
+
+  [packager.features]
+  enabledForHosting = false
+  packageSearch = true
+  guessImports = true

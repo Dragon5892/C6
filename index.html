@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البوت التعليمي الذكي</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="frontend/css/style.css" rel="stylesheet">
+
+    <!-- Google Fonts for Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-overlay">
+        <div class="spinner-container">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">جاري التحميل...</span>
+            </div>
+            <div class="mt-2">جاري التحميل...</div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-robot me-2"></i>البوت التعليمي الذكي
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showStudentInterface()">
+                            <i class="fas fa-comments me-1"></i>المحادثة
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light btn-sm" onclick="showAdminLogin()">
+                            <i class="fas fa-user-cog me-1"></i>دخول المطور
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Student Interface -->
+        <div id="studentInterface" class="interface-section">
+            <div class="row">
+                <!-- Chat Selection Panel -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-cogs me-2"></i>إعدادات المحادثة
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="chatSettingsForm">
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-graduation-cap me-1"></i>اختر الفرقة الدراسية:
+                                    </label>
+                                    <select class="form-select" id="gradeSelect" required>
+                                        <option value="">-- اختر الفرقة --</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar-alt me-1"></i>اختر الفصل الدراسي:
+                                    </label>
+                                    <select class="form-select" id="semesterSelect" required>
+                                        <option value="">-- اختر الفصل --</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-building me-1"></i>اختر القسم:
+                                    </label>
+                                    <select class="form-select" id="departmentSelect" required>
+                                        <option value="">-- اختر القسم --</option>
+                                    </select>
+                                </div>
+
+                                <button type="button" class="btn btn-success w-100" id="startChatBtn" onclick="startChat()">
+                                    <i class="fas fa-play me-2"></i>بدء المحادثة
+                                </button>
+                            </form>
+
+                            <!-- Chat Info -->
+                            <div id="chatInfo" class="mt-3 d-none">
+                                <div class="alert alert-info">
+                                    <h6><i class="fas fa-info-circle me-1"></i>معلومات الجلسة:</h6>
+                                    <small id="chatSessionInfo"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="card shadow-sm mt-3">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-chart-bar me-1"></i>إحصائيات سريعة
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <i class="fas fa-comments text-primary fs-4"></i>
+                                        <div class="fw-bold" id="totalQuestions">0</div>
+                                        <small class="text-muted">أسئلة الجلسة</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-item">
+                                        <i class="fas fa-clock text-success fs-4"></i>
+                                        <div class="fw-bold" id="avgResponseTime">--</div>
+                                        <small class="text-muted">متوسط الاستجابة</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Area -->
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-comments me-2"></i>المحادثة
+                            </h5>
+                            <button class="btn btn-sm btn-outline-light" onclick="clearChat()" title="مسح المحادثة">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <!-- Chat Messages Container -->
+                            <div id="chatContainer" class="chat-container">
+                                <div class="welcome-message text-center py-5">
+                                    <i class="fas fa-robot text-primary display-1 mb-3"></i>
+                                    <h4 class="text-muted">مرحباً بك في البوت التعليمي الذكي</h4>
+                                    <p class="text-muted">اختر الفرقة والفصل والقسم لبدء المحادثة</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Message Input Area -->
+                        <div class="card-footer">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="messageInput" 
+                                       placeholder="اكتب سؤالك هنا..." disabled
+                                       onkeypress="handleEnterKey(event)">
+                                <button class="btn btn-primary" type="button" id="sendBtn" 
+                                        onclick="sendMessage()" disabled>
+                                    <i class="fas fa-paper-plane me-1"></i>إرسال
+                                </button>
+                            </div>
+                            <div class="form-text text-center mt-2">
+                                <small>اضغط Enter لإرسال الرسالة</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Login Modal -->
+        <div class="modal fade" id="adminLoginModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-user-shield me-2"></i>دخول المطور
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form id="adminLoginForm">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">اسم المستخدم:</label>
+                                <input type="text" class="form-control" id="adminUsername" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">كلمة المرور:</label>
+                                <input type="password" class="form-control" id="adminPassword" required>
+                            </div>
+                            <div id="loginError" class="alert alert-danger d-none"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-1"></i>دخول
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="interface-section d-none">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-tachometer-alt me-2"></i>لوحة تحكم المطور
+                            </h5>
+                            <button class="btn btn-sm btn-outline-light" onclick="adminLogout()">
+                                <i class="fas fa-sign-out-alt me-1"></i>خروج
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <!-- Admin Navigation Tabs -->
+                            <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" 
+                                            data-bs-target="#dashboard" type="button" role="tab">
+                                        <i class="fas fa-chart-line me-1"></i>الإحصائيات
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="data-management-tab" data-bs-toggle="tab" 
+                                            data-bs-target="#data-management" type="button" role="tab">
+                                        <i class="fas fa-database me-1"></i>إدارة البيانات
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="file-management-tab" data-bs-toggle="tab" 
+                                            data-bs-target="#file-management" type="button" role="tab">
+                                        <i class="fas fa-file-upload me-1"></i>إدارة الملفات
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="conversations-tab" data-bs-toggle="tab" 
+                                            data-bs-target="#conversations" type="button" role="tab">
+                                        <i class="fas fa-comments me-1"></i>المحادثات
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <!-- Tab Contents -->
+                            <div class="tab-content mt-3" id="adminTabContent">
+                                <!-- Dashboard Tab -->
+                                <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
+                                    <div class="row" id="statsCards">
+                                        <!-- Stats will be loaded here -->
+                                    </div>
+                                </div>
+
+                                <!-- Data Management Tab -->
+                                <div class="tab-pane fade" id="data-management" role="tabpanel">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <h6><i class="fas fa-graduation-cap me-1"></i>إدارة الفرق</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <form id="addGradeForm">
+                                                        <div class="mb-2">
+                                                            <input type="text" class="form-control form-control-sm" 
+                                                                   id="gradeName" placeholder="اسم الفرقة" required>
+                                                        </div>
+                                                        <div class="mb-2">
+                                                            <textarea class="form-control form-control-sm" 
+                                                                      id="gradeDescription" placeholder="الوصف" rows="2"></textarea>
+                                                        </div>
+                                                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                                                            <i class="fas fa-plus me-1"></i>إضافة فرقة
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <h6><i class="fas fa-calendar-alt me-1"></i>إدارة الفصول</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <form id="addSemesterForm">
+                                                        <div class="mb-2">
+                                                            <input type="text" class="form-control form-control-sm" 
+                                                                   id="semesterName" placeholder="اسم الفصل" required>
+                                                        </div>
+                                                        <div class="mb-2">
+                                                            <textarea class="form-control form-control-sm" 
+                                                                      id="semesterDescription" placeholder="الوصف" rows="2"></textarea>
+                                                        </div>
+                                                        <button type="submit" class="btn btn-success btn-sm w-100">
+                                                            <i class="fas fa-plus me-1"></i>إضافة فصل
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <h6><i class="fas fa-building me-1"></i>إدارة الأقسام</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <form id="addDepartmentForm">
+                                                        <div class="mb-2">
+                                                            <input type="text" class="form-control form-control-sm" 
+                                                                   id="departmentName" placeholder="اسم القسم" required>
+                                                        </div>
+                                                        <div class="mb-2">
+                                                            <textarea class="form-control form-control-sm" 
+                                                                      id="departmentDescription" placeholder="الوصف" rows="2"></textarea>
+                                                        </div>
+                                                        <button type="submit" class="btn btn-info btn-sm w-100">
+                                                            <i class="fas fa-plus me-1"></i>إضافة قسم
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- File Management Tab -->
+                                <div class="tab-pane fade" id="file-management" role="tabpanel">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <h6><i class="fas fa-cloud-upload-alt me-1"></i>رفع ملف جديد</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <form id="fileUploadForm" enctype="multipart/form-data">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">اختر الملف:</label>
+                                                            <input type="file" class="form-control" id="fileInput" 
+                                                                   accept=".pdf,.doc,.docx" required>
+                                                            <div class="form-text">مسموح: PDF, DOC, DOCX (حتى 50 ميجابايت)</div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <label class="form-label">الفرقة:</label>
+                                                                <select class="form-select" id="fileGradeSelect" required>
+                                                                    <option value="">اختر الفرقة</option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <label class="form-label">الفصل:</label>
+                                                                <select class="form-select" id="fileSemesterSelect" required>
+                                                                    <option value="">اختر الفصل</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="mt-3">
+                                                            <label class="form-label">الأقسام:</label>
+                                                            <div id="departmentCheckboxes" class="border rounded p-2">
+                                                                <!-- Department checkboxes will be loaded here -->
+                                                            </div>
+                                                        </div>
+
+                                                        <button type="submit" class="btn btn-primary w-100 mt-3">
+                                                            <i class="fas fa-upload me-1"></i>رفع الملف
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card">
+                                                <div class="card-header">
+                                                    <h6><i class="fas fa-files me-1"></i>الملفات المرفوعة</h6>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div id="uploadedFilesList" class="files-list">
+                                                        <!-- Uploaded files will be listed here -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Conversations Tab -->
+                                <div class="tab-pane fade" id="conversations" role="tabpanel">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6><i class="fas fa-history me-1"></i>سجل المحادثات</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="conversationsList">
+                                                <!-- Conversations will be loaded here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="frontend/js/app.js"></script>
+</body>
+</html>
